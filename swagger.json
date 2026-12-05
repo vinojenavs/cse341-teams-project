@@ -71,6 +71,177 @@
           }
         }
       }
+    },
+    "/api/trips/{id}/schedules": {
+      "get": {
+        "summary": "Get all schedules for a specific trip",
+        "description": "Returns all schedules associated with a trip.",
+        "tags": [
+          "Schedules"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "The unique ID of the trip",
+            "schema": {
+              "type": "string"
+            },
+            "example": "TRIP001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Schedules retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tripId": {
+                        "type": "string",
+                        "example": "TRIP001"
+                      },
+                      "title": {
+                        "type": "string",
+                        "example": "Departure from Lagos"
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-01T08:00:00.000Z"
+                      },
+                      "description": {
+                        "type": "string",
+                        "example": "Journey begins from Lagos."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trip not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/trips/{id}/schedules/month": {
+      "get": {
+        "summary": "Get schedules for a trip by month",
+        "description": "Returns schedules associated with a trip for a specific month.",
+        "tags": [
+          "Schedules"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "The unique ID of the trip",
+            "schema": {
+              "type": "string"
+            },
+            "example": "TRIP001"
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "description": "Month number (1 = January, 12 = December)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "example": 12
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Monthly schedules retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tripId": {
+                        "type": "string",
+                        "example": "TRIP001"
+                      },
+                      "title": {
+                        "type": "string",
+                        "example": "Departure from Lagos"
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or missing month parameter"
+          },
+          "404": {
+            "description": "Trip not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "summary": "Retrieve all bookings",
+        "description": "Returns a list of all bookings from the bookings collection.",
+        "tags": [
+          "Bookings"
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of bookings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error while fetching bookings"
+          }
+        }
+      }
     }
   },
   "components": {},
