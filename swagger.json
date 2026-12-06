@@ -13,24 +13,121 @@
   "paths": {
     "/api/trips": {
       "get": {
-        "summary": "Get all trips",
-        "description": "Retrieves a list of all available trips.",
+        "summary": "Get paginated trips",
+        "description": "Retrieves a paginated list of trips with pagination metadata and optional filtering and sorting.",
         "tags": [
           "Trips"
         ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "description": "Page number to retrieve",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "description": "Number of trips per page (maximum 50)",
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "description": "Field used to sort trips",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "price",
+                "region",
+                "season",
+                "createdAt"
+              ],
+              "default": "name"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "description": "Sort direction",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "description": "Filter trips by region",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved all trips.",
+            "description": "Successfully retrieved paginated trips.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "example": 10
+                        },
+                        "totalItems": {
+                          "type": "integer",
+                          "example": 25
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "example": 3
+                        },
+                        "hasNextPage": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "hasPreviousPage": {
+                          "type": "boolean",
+                          "example": false
+                        }
+                      }
+                    }
                   }
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid pagination or query parameters."
           },
           "500": {
             "description": "Internal server error."
