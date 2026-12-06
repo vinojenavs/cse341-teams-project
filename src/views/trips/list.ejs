@@ -6,21 +6,45 @@
 </section>
 
 <section class="trips-catalog">
-    <div id="filters">
-        <label for="region-filter">Search by Region:</label>
-        <select id="region-filter">
-            <option value="all">All Regions</option>
-        </select>
+    <div id="filters" class="filters-bar">
+        <div class="filter-group">
+            <label for="region-filter">Search by Region:</label>
+            <select id="region-filter">
+                <option value="all">All Regions</option>
+            </select>
+        </div>
 
-        <label for="season-filter">Search by Season:</label>
-        <select id="season-filter">
-            <option value="all">Any Season</option>
-        </select>
+        <div class="filter-group">
+            <label for="season-filter">Search by Season:</label>
+            <select id="season-filter">
+                <option value="all">Any Season</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="keyword-search">Keyword Search:</label>
+            <input
+                type="search"
+                id="keyword-search"
+                maxlength="100"
+                placeholder="Search trip name or description..."
+                aria-label="Search trip names and descriptions"
+            />
+            <button type="button" id="clear-search-btn" class="btn btn-secondary">Clear Search</button>
+        </div>
+
+        <button type="button" id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
     </div>
 
     <div id="trips-loading">Loading trips...</div>
     <div id="trips-error" hidden></div>
     <div id="trips-list" class="routes-grid"></div>
+
+    <nav id="pagination-controls" class="pagination-controls" aria-label="Trips pagination" hidden>
+        <button type="button" id="prev-page-btn" disabled>Previous</button>
+        <span id="page-indicator">Page 1 of 1</span>
+        <button type="button" id="next-page-btn" disabled>Next</button>
+    </nav>
 
     <template id="trip-card-template">
         <article class="route-card">
@@ -35,7 +59,7 @@
                     <div class="station-name" data-field="departure"></div>
                 </div>
 
-                <div class="route-arrow">&#8594;</div>
+                <div class="route-arrow">→</div>
 
                 <div class="station">
                     <div class="station-type">To:</div>
@@ -45,15 +69,15 @@
 
             <div class="route-details">
                 <div class="detail-item">
-                    <span class="detail-icon">&#128337;</span>
+                    <span class="detail-icon">📅</span>
                     <span>
-                        <span class="detail-label">Duration:</span>
-                        <span data-field="duration"></span>
+                        <span class="detail-label">Departure:</span>
+                        <span data-field="departureDate"></span>
                     </span>
                 </div>
 
                 <div class="detail-item">
-                    <span class="detail-icon">&#128176;</span>
+                    <span class="detail-icon">💰</span>
                     <span>
                         <span class="detail-label">Price:</span>
                         <span data-field="price"></span>
@@ -67,13 +91,9 @@
 
             <div class="route-description" data-field="description"></div>
 
-            <div class="highlights">
-                <div class="highlights-list" data-field="highlights"></div>
-            </div>
-
             <div class="route-actions">
                 <a class="view-details-btn" data-field="details-link">
-                    View Details &amp; Book &#8594;
+                    View Details & Book →
                 </a>
             </div>
         </article>

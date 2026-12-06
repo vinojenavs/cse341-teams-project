@@ -1,32 +1,69 @@
 import express from "express";
 import { getAllTripsController, getTripByIdController } from "../controllers/trips.js";
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from "../controllers/schedules.js";
+import { getAllBookings } from "../controllers/bookings.js";
 
 const apiRouter = express.Router();
 
 /**
  * @openapi
- * tags:
- *   name: Trips
- *   description: API endpoints for managing train trips
- */
-
-/**
- * @openapi
  * /api/trips:
  *   get:
- *     summary: Get all trips
- *     description: Retrieves a list of all available trips.
+ *     summary: Get paginated and filtered trips
+ *     description: Retrieves a paginated list of trips filtered by region or season and searched by keyword across trip name and description.
  *     tags: [Trips]
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         description: Keyword search matched against trip name and description (1-100 characters)
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 100
+ *       - in: query
+ *         name: region
+ *         description: Filter trips by region (omit or use 'all' for all regions)
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: season
+ *         description: Filter trips by season (omit or use 'all' for any season)
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: page
+ *         description: Page number to retrieve
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *           minimum: 1
+ *       - in: query
+ *         name: limit
+ *         description: Number of trips per page (maximum 50)
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *           minimum: 1
+ *           maximum: 50
+ *       - in: query
+ *         name: sort
+ *         description: Field used to sort trips
+ *         schema:
+ *           type: string
+ *           enum: [name, region, season, departure, destination, departureDate, price, createdAt]
+ *           default: name
+ *       - in: query
+ *         name: order
+ *         description: Sort direction
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: asc
  *     responses:
  *       200:
- *         description: Successfully retrieved all trips.
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 type: object
+ *         description: Successfully retrieved matching trips.
+ *       400:
+ *         description: Invalid query, search, or pagination parameters.
  *       500:
  *         description: Internal server error.
  */
@@ -58,10 +95,6 @@ apiRouter.get("/trips", getAllTripsController);
  *         description: Internal server error.
  */
 apiRouter.get("/trips/:id", getTripByIdController);
-
-// src/routes/api-routes.js
-// Add the following
-
 
 /**
  * @openapi
@@ -164,9 +197,36 @@ apiRouter.get('/trips/:id/schedules', getSchedulesForTrip);
  */
 apiRouter.get('/trips/:id/schedules/month', getSchedulesForTripAndMonth);
 
+/**
+ * @openapi
+ * /api/bookings:
+ *   get:
+ *     summary: Retrieve all bookings
+ *     description: Returns a list of all bookings from the bookings collection.
+ *     tags:
+ *       - Bookings
+ *     responses:
+ *       200:
+ *         description: A list of bookings
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *       500:
+ *         description: Server error while fetching bookings
+ */
+apiRouter.get("/bookings", getAllBookings);
 
 apiRouter.get('/text', (req, res) => {
-    return res.status(200).json({ message: 'API is working!' })
+    return res.status(200).json({ message: 'API is working!' });
 });
 
 export default apiRouter;

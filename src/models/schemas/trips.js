@@ -3,10 +3,23 @@ import mongoose from "mongoose";
 const tripsSchema = new mongoose.Schema(
   {
     id: {
-        type: String,
-        required: true,
-        unique: true,
-        trim: true
+      type: String,
+      required: true,
+      unique: true,
+      trim: true
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    region: {
+      type: String,
+      trim: true
+    },
+    season: {
+      type: String,
+      trim: true
     },
     departure: {
       type: String,
@@ -43,8 +56,8 @@ const tripsSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['scheduled', 'in-progress', 'completed', 'cancelled'],
-      default: 'scheduled'
+      enum: ["scheduled", "in-progress", "completed", "cancelled"],
+      default: "scheduled"
     },
     description: {
       type: String,
@@ -56,6 +69,11 @@ const tripsSchema = new mongoose.Schema(
   }
 );
 
-const Trip = mongoose.model("Trip", tripsSchema);
+tripsSchema.index({
+  name: "text",
+  description: "text"
+});
+
+const Trip = mongoose.models.Trip || mongoose.model("Trip", tripsSchema);
 
 export default Trip;

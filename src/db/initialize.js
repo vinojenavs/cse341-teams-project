@@ -1,3 +1,4 @@
+
 import trips from './seeds/trips.json' with { type: 'json' };
 import schedules from './seeds/schedules.json' with { type: 'json' };
 import stations from './seeds/stations.json' with { type: 'json' };
@@ -10,6 +11,11 @@ const starterCollections = [
   ['stations', stations],
   ['ticketClasses', ticketClasses],
   ['trains', trains]
+];
+
+const standardRoles = [
+  { name: 'admin' },
+  { name: 'user' }
 ];
 
 const initializeDatabase = async (db) => {
@@ -26,6 +32,16 @@ const initializeDatabase = async (db) => {
   const confirmations = db.collection('confirmations');
   await confirmations.deleteMany({});
   await confirmations.createIndex({ id: 1 }, { unique: true });
+
+  const roles = db.collection('roles');
+
+  for (const role of standardRoles) {
+    await roles.updateOne(
+      { name: role.name },
+      { $setOnInsert: role },
+      { upsert: true }
+    );
+  }
 };
 
 export { initializeDatabase, starterCollections };
