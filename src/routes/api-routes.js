@@ -7,19 +7,29 @@ const apiRouter = express.Router();
 
 /**
  * @openapi
- * tags:
- *   name: Trips
- *   description: API endpoints for managing train trips
- */
-
-/**
- * @openapi
  * /api/trips:
  *   get:
- *     summary: Get paginated trips
- *     description: Retrieves a paginated list of trips with pagination metadata and optional filtering and sorting.
+ *     summary: Get paginated and filtered trips
+ *     description: Retrieves a paginated list of trips filtered by region or season and searched by keyword across trip name and description.
  *     tags: [Trips]
  *     parameters:
+ *       - in: query
+ *         name: q
+ *         description: Keyword search matched against trip name and description (1-100 characters)
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 100
+ *       - in: query
+ *         name: region
+ *         description: Filter trips by region (omit or use 'all' for all regions)
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: season
+ *         description: Filter trips by season (omit or use 'all' for any season)
+ *         schema:
+ *           type: string
  *       - in: query
  *         name: page
  *         description: Page number to retrieve
@@ -40,7 +50,7 @@ const apiRouter = express.Router();
  *         description: Field used to sort trips
  *         schema:
  *           type: string
- *           enum: [name, price, region, season, createdAt]
+ *           enum: [name, region, season, departure, destination, departureDate, price, createdAt]
  *           default: name
  *       - in: query
  *         name: order
@@ -49,46 +59,11 @@ const apiRouter = express.Router();
  *           type: string
  *           enum: [asc, desc]
  *           default: asc
- *       - in: query
- *         name: region
- *         description: Filter trips by region
- *         schema:
- *           type: string
  *     responses:
  *       200:
- *         description: Successfully retrieved paginated trips.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 data:
- *                   type: array
- *                   items:
- *                     type: object
- *                 pagination:
- *                   type: object
- *                   properties:
- *                     page:
- *                       type: integer
- *                       example: 1
- *                     limit:
- *                       type: integer
- *                       example: 10
- *                     totalItems:
- *                       type: integer
- *                       example: 25
- *                     totalPages:
- *                       type: integer
- *                       example: 3
- *                     hasNextPage:
- *                       type: boolean
- *                       example: true
- *                     hasPreviousPage:
- *                       type: boolean
- *                       example: false
+ *         description: Successfully retrieved matching trips.
  *       400:
- *         description: Invalid pagination or query parameters.
+ *         description: Invalid query, search, or pagination parameters.
  *       500:
  *         description: Internal server error.
  */
