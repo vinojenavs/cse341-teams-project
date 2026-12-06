@@ -22,6 +22,12 @@
     <div id="trips-error" hidden></div>
     <div id="trips-list" class="routes-grid"></div>
 
+    <nav id="pagination-controls" class="pagination-controls" aria-label="Trips pagination" hidden>
+        <button type="button" id="prev-page-btn" disabled>Previous</button>
+        <span id="page-indicator">Page 1 of 1</span>
+        <button type="button" id="next-page-btn" disabled>Next</button>
+    </nav>
+
     <template id="trip-card-template">
         <article class="route-card">
             <div class="route-header">
@@ -35,7 +41,7 @@
                     <div class="station-name" data-field="departure"></div>
                 </div>
 
-                <div class="route-arrow">&#8594;</div>
+                <div class="route-arrow">→</div>
 
                 <div class="station">
                     <div class="station-type">To:</div>
@@ -45,7 +51,7 @@
 
             <div class="route-details">
                 <div class="detail-item">
-                    <span class="detail-icon">&#128337;</span>
+                    <span class="detail-icon">🕑</span>
                     <span>
                         <span class="detail-label">Duration:</span>
                         <span data-field="duration"></span>
@@ -53,7 +59,7 @@
                 </div>
 
                 <div class="detail-item">
-                    <span class="detail-icon">&#128176;</span>
+                    <span class="detail-icon">💰</span>
                     <span>
                         <span class="detail-label">Price:</span>
                         <span data-field="price"></span>
@@ -73,7 +79,7 @@
 
             <div class="route-actions">
                 <a class="view-details-btn" data-field="details-link">
-                    View Details &amp; Book &#8594;
+                    View Details & Book →
                 </a>
             </div>
         </article>
