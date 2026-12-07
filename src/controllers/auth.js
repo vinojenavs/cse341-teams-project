@@ -49,7 +49,7 @@ export async function register(req, res) {
       role: userRole.name,
     };
 
-    return res.redirect("/");
+    return res.redirect("/dashboard");
   } catch (err) {
     console.error("Registration error:", err);
     return res.status(500).render("register", {
@@ -95,7 +95,7 @@ export async function login(req, res) {
       role: roleName,
     };
 
-    return res.redirect(roleName === "admin" ? "/admin-dashboard" : "/");
+    return res.redirect(roleName === "admin" ? "/admin-dashboard" : "/dashboard");
   } catch (err) {
     console.error("Login error:", err);
     return res.status(500).render("login", {
@@ -117,4 +117,8 @@ export function logout(req, res) {
 
 export function showAdminDashboard(req, res) {
   res.render("admin-dashboard");
+}
+
+export function showDashboard(req, res) {
+  res.render("dashboard");
 }

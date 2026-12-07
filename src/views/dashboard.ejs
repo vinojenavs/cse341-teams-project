@@ -1,0 +1,27 @@
+<%- include('partials/header', { title: 'Dashboard - Kizuna Rail' }) %>
+
+<div class="content-grid">
+  <div class="content">
+    <h1>Welcome, <%= currentUser.displayName || currentUser.username %></h1>
+
+    <nav aria-label="Dashboard quick links">
+      <a href="/admin/bookings">Booking Admin</a>
+      <a href="/admin/users">User Admin</a>
+    </nav>
+
+    <section aria-labelledby="bookings-heading">
+      <h2 id="bookings-heading">Your Bookings</h2>
+      <div
+        id="user-bookings"
+        data-user-email="<%= currentUser.email %>"
+      >
+        <p id="bookings-status">Loading your bookings...</p>
+        <ul id="bookings-list"></ul>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="/js/dashboard.js" defer></script>
+
+<%- include('./partials/footer') %>
