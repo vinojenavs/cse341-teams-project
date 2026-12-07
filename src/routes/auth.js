@@ -8,7 +8,16 @@ import {
   showAdminDashboard,
   showDashboard,
 } from "../controllers/auth.js";
-import { requirePageRole, requirePageLogin  } from "../middleware/auth.js";
+import {
+  listUsers,
+  updateUserById,
+  deleteUserById,
+} from "../controllers/users.js";
+import {
+  requirePageRole,
+  requirePageLogin,
+  requireApiLogin,
+} from "../middleware/auth.js";
 
 const authrouter = express.Router();
 
@@ -22,5 +31,15 @@ authrouter.post("/logout", logout);
 
 authrouter.get("/admin-dashboard", requirePageRole("admin"), showAdminDashboard);
 authrouter.get("/dashboard", requirePageLogin, showDashboard);
+
+// Protected User Admin page
+authrouter.get("/user-admin", requirePageLogin, (req, res) => {
+  res.render("user-admin", { title: "User Admin - Kizuna Rail" });
+});
+
+// Protected User Admin API routes
+authrouter.get("/api/users", requireApiLogin, listUsers);
+authrouter.put("/api/users/:id", requireApiLogin, updateUserById);
+authrouter.delete("/api/users/:id", requireApiLogin, deleteUserById);
 
 export default authrouter;
