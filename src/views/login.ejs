@@ -1,0 +1,25 @@
+<%- include('partials/header', { title: 'Log In - Kizuna Rail' }) %>
+
+<div class="content">
+  <h1>Log In</h1>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <p class="error-message" role="alert"><%= error %></p>
+  <% } %>
+
+  <form action="/login" method="POST">
+    <div>
+      <label for="loginIdentifier">Username or Email</label>
+      <input id="loginIdentifier" name="loginIdentifier" type="text" required />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required />
+    </div>
+    <button type="submit">Log In</button>
+  </form>
+
+  <p>Don't have an account? <a href="/register">Register</a></p>
+</div>
+
+<%- include('./partials/footer') %>
