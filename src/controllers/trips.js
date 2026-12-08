@@ -1,6 +1,8 @@
 import {
     getTripById,
-    getPaginatedTrips
+    getPaginatedTrips,
+    updateTripById,
+    deleteTripById,
 } from "../models/trips.js";
 
 import {
@@ -295,5 +297,95 @@ export async function renderTripDetails(req, res) {
         console.error("Error retrieving trip details:", error);
 
         return res.status(500).send("Internal Server Error");
+    }
+}
+
+export async function tripsAdminPage(req, res) {
+    try {
+        return res.render("trips-admin", {
+            title: "Trip Admin - Kizuna Rail"
+        });
+    } catch (error) {
+        console.error("Error rendering trip admin page:", error);
+        return res.status(500).render("errors/500", {
+            title: "Server Error",
+            error: "Failed to load trip admin page."
+        });
+    }
+}
+
+export async function updateTripController(req, res) {
+    try {
+        const { id } = req.params;
+        const allowedFields = [
+            "name",
+            "region",
+            "description",
+            "startStation",
+            "endStation",
+            "duration",
+            "distance",
+            "bestSeason",
+            "scheduleId",
+            "schedules",
+            "highlights",
+            "operatingMonths"
+        ];
+
+        const updateData = {};
+        for (const field of allowedFields) {
+            if (req.body[field] !== undefined) {
+                updateData[field] = req.body[field];
+            }
+        }
+
+        if (updateData.distance !== undefined && updateData.distance !== "") {
+            updateData.distance = Number(updateData.distance);
+        }
+
+        const updated = await updateTripById(id, updateData);
+        if (!updated) {
+            return res.status(404).json({
+                message: "Trip not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Trip updated successfully",
+            data: updated
+        });
+    } catch (error) {
+        console.error("Error updating trip:", error);
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                message: error.message
+            });
+        }
+        return res.status(500).json({
+            message: "Error updating trip"
+        });
+    }
+}
+
+export async function deleteTripController(req, res) {
+    try {
+        const { id } = req.params;
+        const deleted = await deleteTripById(id);
+
+        if (!deleted) {
+            return res.status(404).json({
+                message: "Trip not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Trip deleted successfully",
+            deletedId: id
+        });
+    } catch (error) {
+        console.error("Error deleting trip:", error);
+        return res.status(500).json({
+            message: "Error deleting trip"
+        });
     }
 }

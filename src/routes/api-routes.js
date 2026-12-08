@@ -1,7 +1,9 @@
 import express from "express";
 import {
     getAllTripsController,
-    getTripByIdController
+    getTripByIdController,
+    updateTripController,
+    deleteTripController
 } from "../controllers/trips.js";
 import {
     getSchedulesForTrip,
@@ -12,7 +14,7 @@ import {
     updateBooking,
     deleteBooking
 } from "../controllers/bookings.js";
-import { requireApiLogin } from "../middleware/auth.js";
+import { requireApiLogin, requireApiRole } from "../middleware/auth.js";
 
 const apiRouter = express.Router();
 
@@ -103,6 +105,9 @@ apiRouter.get("/trips", getAllTripsController);
  *         description: Internal server error.
  */
 apiRouter.get("/trips/:id", getTripByIdController);
+
+apiRouter.put("/trips/:id", requireApiRole("admin"), updateTripController);
+apiRouter.delete("/trips/:id", requireApiRole("admin"), deleteTripController);
 
 
 /**

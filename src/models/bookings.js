@@ -64,7 +64,7 @@ export async function updateBookingById(id, updateData) {
   return await Bookings.findOneAndUpdate(
     filter,
     { $set: updateData },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   )
     .populate("userId", "displayName username email")
     .lean();
