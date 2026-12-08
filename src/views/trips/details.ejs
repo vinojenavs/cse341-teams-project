@@ -1,195 +1,224 @@
-
 <%- include('../partials/header') %>
 
-<article class="route-detail">
+<article class="route-detail" data-trip-id="<%= details.id %>">
+
+    <!-- Trip Header -->
     <div class="route-header">
         <div class="route-header-content">
+
+            <span class="route-region">
+                <%= details.region %>
+            </span>
+
             <h1 class="route-name">
-                <%= details.departure %> to <%= details.destination %>
+                <%= details.name %>
             </h1>
 
             <p class="route-description">
                 <%= details.description || 'Enjoy your journey with us.' %>
             </p>
+
         </div>
     </div>
 
+    <!-- Trip Information -->
     <div class="route-info">
+
         <div class="info-grid">
 
             <div class="info-item">
-                <span class="info-label">Departure</span>
+                <span class="info-label">Departure Station</span>
                 <span class="info-value">
-                    <%= details.departure %>
+                    <%= details.startStation %>
                 </span>
             </div>
 
             <div class="info-item">
-                <span class="info-label">Destination</span>
+                <span class="info-label">Destination Station</span>
                 <span class="info-value">
-                    <%= details.destination %>
+                    <%= details.endStation %>
                 </span>
             </div>
 
             <div class="info-item">
-                <span class="info-label">Departure Date</span>
+                <span class="info-label">Duration</span>
                 <span class="info-value">
-                    <%= new Date(details.departureDate).toLocaleString() %>
+                    <%= details.duration %>
                 </span>
             </div>
 
             <div class="info-item">
-                <span class="info-label">Arrival Date</span>
+                <span class="info-label">Distance</span>
                 <span class="info-value">
-                    <%= new Date(details.arrivalDate).toLocaleString() %>
+                    <%= details.distance %> km
                 </span>
             </div>
 
             <div class="info-item">
-                <span class="info-label">Price</span>
+                <span class="info-label">Best Season</span>
                 <span class="info-value">
-                    ₦<%= Number(details.price).toLocaleString() %>
-                </span>
-            </div>
-
-            <div class="info-item">
-                <span class="info-label">Trip Status</span>
-                <span class="info-value">
-                    <%= details.status %>
-                </span>
-            </div>
-
-            <div class="info-item">
-                <span class="info-label">Available Seats</span>
-                <span class="info-value">
-                    <%= details.availableSeats %>
-                </span>
-            </div>
-
-            <div class="info-item">
-                <span class="info-label">Total Seats</span>
-                <span class="info-value">
-                    <%= details.totalSeats %>
+                    <%= details.bestSeason %>
                 </span>
             </div>
 
         </div>
 
+        <!-- Journey Overview -->
         <div class="route-stations">
+
             <h2>Your Journey</h2>
 
             <div class="stations">
+
                 <div class="station">
                     <span class="station-label">From</span>
                     <span class="station-name">
-                        <%= details.departure %>
+                        <%= details.startStation %>
                     </span>
                 </div>
+
+                <div class="route-arrow">→</div>
 
                 <div class="station">
                     <span class="station-label">To</span>
                     <span class="station-name">
-                        <%= details.destination %>
+                        <%= details.endStation %>
                     </span>
                 </div>
+
             </div>
+
         </div>
 
-        <!-- Schedules Section -->
-        <section class="route-schedules">
-            <h2>Trip Schedules</h2>
+        <!-- Trip Highlights -->
+        <section class="route-highlights">
 
-            <div class="schedule-filter">
-                <label for="scheduleMonth">Select Month:</label>
+            <h2>Trip Highlights</h2>
 
-                <select id="scheduleMonth">
-                    <option value="">All Months</option>
-                    <option value="1">January</option>
-                    <option value="2">February</option>
-                    <option value="3">March</option>
-                    <option value="4">April</option>
-                    <option value="5">May</option>
-                    <option value="6">June</option>
-                    <option value="7">July</option>
-                    <option value="8">August</option>
-                    <option value="9">September</option>
-                    <option value="10">October</option>
-                    <option value="11">November</option>
-                    <option value="12">December</option>
-                </select>
-            </div>
+            <% if (Array.isArray(details.highlights) && details.highlights.length > 0) { %>
 
-            <div id="schedulesList">
-                Loading schedules...
-            </div>
+                <ul>
+                    <% details.highlights.forEach(highlight => { %>
+                        <li><%= highlight %></li>
+                    <% }); %>
+                </ul>
+
+            <% } else { %>
+
+                <p>No highlights available for this trip.</p>
+
+            <% } %>
+
         </section>
 
+        <!-- Operating Months -->
+        <section class="operating-months">
+
+            <h2>Operating Months</h2>
+
+            <div class="months-list">
+
+                <% 
+                    const monthNames = [
+                        'January',
+                        'February',
+                        'March',
+                        'April',
+                        'May',
+                        'June',
+                        'July',
+                        'August',
+                        'September',
+                        'October',
+                        'November',
+                        'December'
+                    ];
+                %>
+
+                <% if (Array.isArray(details.operatingMonths) && details.operatingMonths.length > 0) { %>
+
+                    <% details.operatingMonths.forEach(month => { %>
+
+                        <% if (Number.isInteger(month) && month >= 1 && month <= 12) { %>
+
+                            <span class="month-badge">
+                                <%= monthNames[month - 1] %>
+                            </span>
+
+                        <% } %>
+
+                    <% }); %>
+
+                <% } else { %>
+
+                    <p>Operating months have not been specified.</p>
+
+                <% } %>
+
+            </div>
+
+        </section>
+
+        <!-- Trip Schedules -->
+        <section class="route-schedules">
+
+            <h2>Trip Schedules</h2>
+
+            <p>View available train departure times for each day of the week.</p>
+
+            <div class="schedule-filter">
+
+                <label for="scheduleDay">Select Day:</label>
+
+                <select id="scheduleDay">
+
+                    <option value="">All Days</option>
+                    <option value="monday">Monday</option>
+                    <option value="tuesday">Tuesday</option>
+                    <option value="wednesday">Wednesday</option>
+                    <option value="thursday">Thursday</option>
+                    <option value="friday">Friday</option>
+                    <option value="saturday">Saturday</option>
+                    <option value="sunday">Sunday</option>
+
+                </select>
+
+            </div>
+
+            <div id="schedulesList" aria-live="polite">
+                Loading schedules...
+            </div>
+
+        </section>
+
+        <!-- Booking Action -->
+        <%
+            const firstSchedule = Array.isArray(details.schedules) && details.schedules.length > 0
+                ? details.schedules[0]
+                : null;
+            const bookingTargetId = firstSchedule ? (firstSchedule.id || firstSchedule._id || details.id) : details.id;
+            const bookingQuery = new URLSearchParams({
+                tripId: details.id || '',
+                startStation: details.startStation || '',
+                endStation: details.endStation || ''
+            });
+            if (firstSchedule?.departureTime) bookingQuery.set('departureTime', firstSchedule.departureTime);
+            if (firstSchedule?.arrivalTime) bookingQuery.set('arrivalTime', firstSchedule.arrivalTime);
+        %>
+        <div class="route-actions">
+
+            <a href="/trips/booking/<%= encodeURIComponent(bookingTargetId) %>?<%= bookingQuery.toString() %>" class="btn btn-primary">
+                Book This Trip
+            </a>
+
+            <a href="/trips" class="btn btn-secondary">
+                Back to Trips
+            </a>
+
+        </div>
+
     </div>
+
 </article>
 
-<script>
-    const tripId = '<%= details.id %>';
-
-    const schedulesList = document.getElementById('schedulesList');
-    const monthSelector = document.getElementById('scheduleMonth');
-
-    async function loadSchedules(month = '') {
-        schedulesList.textContent = 'Loading schedules...';
-
-        try {
-            let url = `/api/trips/${encodeURIComponent(tripId)}/schedules`;
-
-            if (month) {
-                url += `/month?month=${encodeURIComponent(month)}`;
-            }
-
-            const response = await fetch(url);
-
-            if (!response.ok) {
-                throw new Error('Failed to load schedules');
-            }
-
-            const schedules = await response.json();
-
-            schedulesList.replaceChildren();
-
-            if (!Array.isArray(schedules) || schedules.length === 0) {
-                schedulesList.textContent = 'No schedules available for this month.';
-                return;
-            }
-
-            schedules.forEach(schedule => {
-                const scheduleItem = document.createElement('div');
-                scheduleItem.className = 'schedule-item';
-
-                const title = document.createElement('h3');
-                title.textContent = schedule.title || 'Trip Schedule';
-
-                const date = document.createElement('p');
-                date.textContent = schedule.date
-                    ? new Date(schedule.date).toLocaleDateString()
-                    : '';
-
-                const description = document.createElement('p');
-                description.textContent = schedule.description || '';
-
-                scheduleItem.append(title, date, description);
-                schedulesList.appendChild(scheduleItem);
-            });
-
-        } catch (error) {
-            console.error('Error loading schedules:', error);
-            schedulesList.textContent = 'Unable to load schedules. Please try again.';
-        }
-    }
-
-    loadSchedules();
-
-    monthSelector.addEventListener('change', function () {
-        loadSchedules(this.value);
-    });
-</script>
-
 <%- include('../partials/footer') %>
-
-

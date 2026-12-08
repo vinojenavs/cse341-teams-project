@@ -1,4 +1,3 @@
-// public/js/dashboard.js
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("user-bookings");
   const statusEl = document.getElementById("bookings-status");
@@ -9,10 +8,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   const userEmail = (container.dataset.userEmail || "").trim().toLowerCase();
 
   try {
-    // Adjust endpoint if your bookings API route differs (e.g., /api/confirmations or /api/bookings)
     const response = await fetch("/api/bookings", {
       headers: { Accept: "application/json" },
     });
+
+    if (response.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
 
     if (!response.ok) {
       throw new Error(`Request failed with status ${response.status}`);
@@ -28,13 +31,16 @@ document.addEventListener("DOMContentLoaded", async () => {
           : [];
 
     const matchingBookings = bookings.filter((booking) => {
+      const contactMatch =
+        (booking.contactEmail || "").trim().toLowerCase() === userEmail;
       const passengers = Array.isArray(booking.passengers) ? booking.passengers : [];
-      return passengers.some((passenger) => {
+      const passengerMatch = passengers.some((passenger) => {
         if (typeof passenger === "string") {
           return passenger.trim().toLowerCase() === userEmail;
         }
         return (passenger?.email || "").trim().toLowerCase() === userEmail;
       });
+      return !userEmail || contactMatch || passengerMatch;
     });
 
     if (matchingBookings.length === 0) {
@@ -47,11 +53,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     for (const booking of matchingBookings) {
       const li = document.createElement("li");
-      const reference = booking.confirmationCode || booking.reference || booking._id || "Booking";
-      const tripLabel = booking.tripTitle || booking.route || booking.trip || "";
+      const reference = booking.id || booking._id || "Booking";
+      const route =
+        booking.startStation && booking.endStation
+          ? `${booking.startStation} to ${booking.endStation}`
+          : booking.tripId || "";
+      const dayOrDate = booking.selectedDay
+        ? ` — ${booking.selectedDay}`
+        : booking.travelDate
+          ? ` — ${new Date(booking.travelDate).toLocaleDateString()}`
+          : "";
       const statusLabel = booking.status ? ` (${booking.status})` : "";
 
-      li.textContent = tripLabel ? `${reference} — ${tripLabel}${statusLabel}` : `${reference}${statusLabel}`;
+      li.textContent = route
+        ? `${reference}: ${route}${dayOrDate}${statusLabel}`
+        : `${reference}${dayOrDate}${statusLabel}`;
       listEl.appendChild(li);
     }
   } catch (err) {

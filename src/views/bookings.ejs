@@ -1,0 +1,28 @@
+<%- include('partials/header', { title: typeof title !== 'undefined' && title ? title : 'Bookings - Kizuna Rail' }) %>
+
+<div class="content">
+  <h1><%= typeof title !== 'undefined' && title ? title : 'Bookings' %></h1>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+
+  <% if (typeof booking !== 'undefined' && booking) { %>
+    <section class="booking-confirmation">
+      <p><strong>Booking ID:</strong> <%= booking.id || booking._id %></p>
+      <p><strong>Trip ID:</strong> <%= booking.tripId || 'N/A' %></p>
+      <p><strong>Route:</strong> <%= booking.startStation || 'N/A' %> to <%= booking.endStation || 'N/A' %></p>
+      <p><strong>Travel Date:</strong> <%= booking.travelDate ? new Date(booking.travelDate).toLocaleDateString() : 'N/A' %></p>
+      <p><strong>Total Fare:</strong> $<%= booking.totalFare ?? 0 %></p>
+      <p><strong>Status:</strong> <%= booking.status || 'confirmed' %></p>
+    </section>
+  <% } else { %>
+    <div id="bookings-feedback" role="status" aria-live="polite"></div>
+    <div id="bookings-list-container">
+      <p>Loading bookings...</p>
+    </div>
+    <script src="/js/bookings.js" defer></script>
+  <% } %>
+</div>
+
+<%- include('./partials/footer') %>
