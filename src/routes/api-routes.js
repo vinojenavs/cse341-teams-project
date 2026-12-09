@@ -1,6 +1,7 @@
 import express from "express";
 import { getAllTripsController, getTripByIdController } from "../controllers/trips.js";
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from "../controllers/schedules.js";
+import { getAllBookings } from "../controllers/bookings.js";
 
 const apiRouter = express.Router();
 
@@ -164,6 +165,33 @@ apiRouter.get('/trips/:id/schedules', getSchedulesForTrip);
  */
 apiRouter.get('/trips/:id/schedules/month', getSchedulesForTripAndMonth);
 
+/**
+ * @openapi
+ * /api/bookings:
+ *   get:
+ *     summary: Retrieve all bookings
+ *     description: Returns a list of all bookings from the bookings collection.
+ *     tags:
+ *       - Bookings
+ *     responses:
+ *       200:
+ *         description: A list of bookings
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *       500:
+ *         description: Server error while fetching bookings
+ */
+apiRouter.get("/bookings", getAllBookings);
 
 apiRouter.get('/text', (req, res) => {
     return res.status(200).json({ message: 'API is working!' })
