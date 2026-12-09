@@ -1,7 +1,22 @@
+import mongoose from "mongoose";
 import Trip from "./schemas/trips.js";
 
+function resolveTripFilter(id) {
+    if (!id) {
+        return null;
+    }
+    if (mongoose.Types.ObjectId.isValid(id)) {
+        return { $or: [{ id: String(id) }, { _id: id }] };
+    }
+    return { id: String(id) };
+}
+
 export async function getTripById(id) {
-    return Trip.findOne({ id }).lean();
+    const filter = resolveTripFilter(id);
+    if (!filter) {
+        return null;
+    }
+    return Trip.findOne(filter).lean();
 }
 
 export async function getAllTrips() {
@@ -24,4 +39,24 @@ export async function getPaginatedTrips({
     ]);
 
     return { trips, totalItems };
+}
+
+export async function updateTripById(id, updateData) {
+    const filter = resolveTripFilter(id);
+    if (!filter) {
+        return null;
+    }
+    return Trip.findOneAndUpdate(
+        filter,
+        { $set: updateData },
+        { returnDocument: "after", runValidators: true }
+    ).lean();
+}
+
+export async function deleteTripById(id) {
+    const filter = resolveTripFilter(id);
+    if (!filter) {
+        return null;
+    }
+    return Trip.findOneAndDelete(filter).lean();
 }

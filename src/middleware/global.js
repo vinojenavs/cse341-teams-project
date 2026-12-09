@@ -8,6 +8,9 @@ const setLocalVariables = (req, res, next) => {
     // Make any query parameters available to all templates
     res.locals.query = req.query;
 
+    // Make the authenticated session user available to all EJS templates
+    res.locals.currentUser = req.session?.user || null;
+
     next();
 };
 

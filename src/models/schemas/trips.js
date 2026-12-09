@@ -13,55 +13,62 @@ const tripsSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
-    region: {
-      type: String,
-      trim: true
-    },
-    season: {
-      type: String,
-      trim: true
-    },
-    departure: {
-      type: String,
-      required: true,
-      trim: true
-    },
-    destination: {
-      type: String,
-      required: true,
-      trim: true
-    },
-    departureDate: {
-      type: Date,
-      required: true
-    },
-    arrivalDate: {
-      type: Date,
-      required: true
-    },
-    price: {
-      type: Number,
-      required: true,
-      min: 0
-    },
-    availableSeats: {
-      type: Number,
-      required: true,
-      min: 0
-    },
-    totalSeats: {
-      type: Number,
-      required: true,
-      min: 1
-    },
-    status: {
-      type: String,
-      enum: ["scheduled", "in-progress", "completed", "cancelled"],
-      default: "scheduled"
-    },
     description: {
       type: String,
+      trim: true,
+      default: ""
+    },
+    region: {
+      type: String,
+      trim: true,
+      lowercase: true
+    },
+    startStation: {
+      type: String,
+      required: true,
+      trim: true,
+      lowercase: true
+    },
+    endStation: {
+      type: String,
+      required: true,
+      trim: true,
+      lowercase: true
+    },
+    duration: {
+      type: String,
+      required: true,
       trim: true
+    },
+    distance: {
+      type: Number,
+      required: true,
+      min: 0
+    },
+    highlights: {
+      type: [String],
+      default: []
+    },
+    bestSeason: {
+      type: String,
+      trim: true,
+      lowercase: true
+    },
+    operatingMonths: {
+      type: [Number],
+      required: true,
+      validate: {
+        validator: months =>
+          months.every(month =>
+            Number.isInteger(month) && month >= 1 && month <= 12
+          ) &&
+          new Set(months).size === months.length,
+        message: "Operating months must be unique integers between 1 and 12."
+      }
+    },
+    imageUrl: {
+      type: String,
+      default: ""
     }
   },
   {

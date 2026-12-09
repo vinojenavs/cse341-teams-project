@@ -1,5 +1,3 @@
-
-// /src/controllers/schedules.js
 import { getSchedulesByTripId } from '../models/schedules.js';
 
 export async function getSchedulesForTrip(req, res) {
@@ -18,22 +16,35 @@ export async function getSchedulesForTrip(req, res) {
   }
 }
 
-export async function getSchedulesForTripAndMonth(req, res) {
+export async function getSchedulesForTripAndDay(req, res) {
   try {
     const { id } = req.params;
-    const month = Number(req.query.month);
+    const { day } = req.query;
 
-    if (!Number.isInteger(month) || month < 1 || month > 12) {
+    const validDays = [
+      'monday',
+      'tuesday',
+      'wednesday',
+      'thursday',
+      'friday',
+      'saturday',
+      'sunday'
+    ];
+
+    if (!day || !validDays.includes(day.toLowerCase())) {
       return res.status(400).json({
-        message: 'Month must be a number between 1 and 12'
+        message: 'Day must be a valid weekday'
       });
     }
 
-    const schedules = await getSchedulesByTripId(id, month);
+    const schedules = await getSchedulesByTripId(
+      id,
+      day.toLowerCase()
+    );
 
     return res.status(200).json(schedules);
   } catch (error) {
-    console.error('Error retrieving monthly schedules:', error);
+    console.error('Error retrieving daily schedules:', error);
 
     return res.status(500).json({
       message: 'Failed to retrieve schedules'

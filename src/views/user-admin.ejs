@@ -1,0 +1,21 @@
+<%- include('partials/header', { title: typeof title !== 'undefined' && title ? title : 'User Admin - Kizuna Rail' }) %>
+
+<div class="content">
+  <h1>User Administration</h1>
+  <p id="user-admin-subtitle">
+    <% if (currentUser && currentUser.role === 'admin') { %>
+      Viewing all registered users.
+    <% } else { %>
+      Viewing and managing your account details.
+    <% } %>
+  </p>
+
+  <p id="user-admin-status" role="status" aria-live="polite">Loading users...</p>
+  <p id="user-admin-feedback" role="alert" aria-live="assertive"></p>
+
+  <div id="users-container"></div>
+</div>
+
+<script src="/js/user-admin.js" defer></script>
+
+<%- include('./partials/footer') %>

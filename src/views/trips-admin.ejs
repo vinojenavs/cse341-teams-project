@@ -1,0 +1,70 @@
+<%- include('partials/header', { title: title || 'Trip Admin - Kizuna Rail' }) %>
+
+<div class="content">
+  <h1>Trip Administration</h1>
+  <p id="trip-admin-status" role="status" aria-live="polite">Loading trips...</p>
+  <p id="trip-admin-feedback" role="alert" aria-live="assertive"></p>
+
+  <section id="trip-edit-panel" class="trip-edit-panel" hidden>
+    <h2>Edit Trip</h2>
+    <form id="edit-trip-form">
+      <input type="hidden" id="edit-trip-key" name="tripKey">
+
+      <div>
+        <label for="edit-trip-name">Trip Name</label>
+        <input type="text" id="edit-trip-name" name="name" required>
+      </div>
+
+      <div>
+        <label for="edit-trip-region">Region</label>
+        <input type="text" id="edit-trip-region" name="region" required>
+      </div>
+
+      <div>
+        <label for="edit-trip-start-station">Departure Station</label>
+        <select id="edit-trip-start-station" name="startStation" required></select>
+      </div>
+
+      <div>
+        <label for="edit-trip-end-station">Destination Station</label>
+        <select id="edit-trip-end-station" name="endStation" required></select>
+      </div>
+
+      <div>
+        <label for="edit-trip-schedule">Schedule</label>
+        <select id="edit-trip-schedule" name="scheduleId">
+          <option value="">-- Keep Unchanged / None --</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="edit-trip-duration">Duration</label>
+        <input type="text" id="edit-trip-duration" name="duration">
+      </div>
+
+      <div>
+        <label for="edit-trip-distance">Distance (km)</label>
+        <input type="number" id="edit-trip-distance" name="distance" min="0" step="any">
+      </div>
+
+      <div>
+        <label for="edit-trip-season">Best Season</label>
+        <input type="text" id="edit-trip-season" name="bestSeason">
+      </div>
+
+      <div>
+        <label for="edit-trip-description">Description</label>
+        <textarea id="edit-trip-description" name="description" rows="3"></textarea>
+      </div>
+
+      <button type="submit">Save Changes</button>
+      <button type="button" id="cancel-edit-btn">Cancel</button>
+    </form>
+  </section>
+
+  <div id="trips-admin-container"></div>
+</div>
+
+<script src="/js/trips-admin.js" defer></script>
+
+<%- include('partials/footer') %>

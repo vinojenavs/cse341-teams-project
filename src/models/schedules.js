@@ -1,18 +1,16 @@
-// /src/model/schedules.js
-
 import Schedule from "./schemas/schedules.js";
 
-export async function getSchedulesByTripId(tripId, month) {
+export async function getSchedulesByTripId(tripId, day) {
     const query = {
-        tripId: tripId
+        tripId: tripId,
+        status: true
     };
-    if (month !== undefined) {
-        query.$expr = {
-            $eq: [
-                { $month: '$date' },
-                Number(month)
-            ]
-        };
+
+    if (day) {
+        query.daysOfWeek = day.toLowerCase();
     }
-    return await Schedule.find(query).sort({ date: 1 });
+
+    return await Schedule.find(query).sort({
+        departureTime: 1
+    });
 }

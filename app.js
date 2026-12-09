@@ -3,12 +3,14 @@ import Path from 'path';
 import { fileURLToPath } from 'url';
 import pkg from './package.json' with { type: 'json' };
 import globalMiddleware from './src/middleware/global.js';
+import session from 'express-session'; 
 import routes from './src/routes/router.js';
 import { connectToDb, connectToMongoose } from './src/db/connect.js';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './src/swagger.js';
 import apiRouter from './src/routes/api-routes.js';
 import ejsRouter from './src/routes/ejs-routes.js';
+import authRouter from './src/routes/auth.js';
 
 await connectToDb();
 await connectToMongoose();
@@ -33,11 +35,17 @@ app.set('views', Path.join(__dirname, 'src/views'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+app.use(session({
+    secret: 'your-secret-key',
+    resave: false,
+    saveUninitialized: false
+}));
+
 app.use(globalMiddleware);
 app.use('/', routes);
 app.use('/api', apiRouter);
 app.use('/', ejsRouter);
-
+app.use('/', authRouter);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Catch requests that did not match a route.
 app.use((req, res, next) => {
