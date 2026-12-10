@@ -195,87 +195,61 @@ apiRouter.get(
  *     summary: Retrieve bookings
  *     description: Returns all bookings for admins, or bookings matching the current user's contact email.
  *     tags: [Bookings]
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 10
+ *       - in: query
+ *         name: ticketClass
+ *         description: Filter by passenger ticketType / ticket class
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: startDate
+ *         description: Inclusive start date (ISO or YYYY-MM-DD)
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: endDate
+ *         description: Inclusive end date (ISO or YYYY-MM-DD)
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: dateField
+ *         description: Date field to filter on
+ *         schema:
+ *           type: string
+ *           enum: [createdAt, travelDate]
+ *           default: createdAt
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [createdAt, travelDate, totalFare, status]
+ *           default: createdAt
+ *       - in: query
+ *         name: order
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: desc
  *     responses:
  *       200:
- *         description: Bookings retrieved successfully.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: true
- *                 isAdmin:
- *                   type: boolean
- *                   example: true
- *                 data:
- *                   type: array
- *                   items:
- *                     type: object
- *                     properties:
- *                       _id:
- *                         type: string
- *                         example: 65f1a2b3c4d5e6f7a8b9c0d1
- *                       id:
- *                         type: string
- *                         example: BK-1733667600000
- *                       userId:
- *                         type: object
- *                         properties:
- *                           _id:
- *                             type: string
- *                           displayName:
- *                             type: string
- *                           username:
- *                             type: string
- *                           email:
- *                             type: string
- *                       tripId:
- *                         type: string
- *                         example: trip002
- *                       scheduleId:
- *                         type: integer
- *                         example: 1
- *                       startStation:
- *                         type: string
- *                         example: central station
- *                       endStation:
- *                         type: string
- *                         example: harbor terminal
- *                       travelDate:
- *                         type: string
- *                         format: date-time
- *                       departureTime:
- *                         type: string
- *                         example: "08:30"
- *                       contactEmail:
- *                         type: string
- *                         example: rider@example.com
- *                       passengers:
- *                         type: array
- *                         items:
- *                           type: object
- *                           properties:
- *                             fullName:
- *                               type: string
- *                               example: Jordan Taylor
- *                             age:
- *                               type: integer
- *                               example: 29
- *                             seatNumber:
- *                               type: string
- *                               example: A12
- *                             ticketType:
- *                               type: string
- *                               example: standard
- *                       totalFare:
- *                         type: number
- *                         example: 45
- *                       status:
- *                         type: string
- *                         enum: [confirmed, pending, cancelled]
- *                         example: confirmed
+ *         description: Paginated list of bookings.
+ *       401:
+ *         description: Authentication required.
  *       500:
  *         description: Server error while fetching bookings.
  */
@@ -300,6 +274,8 @@ apiRouter.get("/bookings", requireApiLogin, getAllBookings);
  *         description: Booking updated successfully.
  *       400:
  *         description: Validation error.
+ *       401:
+ *         description: Authentication required.
  *       403:
  *         description: Forbidden.
  *       404:
@@ -326,6 +302,8 @@ apiRouter.put("/bookings/:id", requireApiLogin, updateBooking);
  *     responses:
  *       200:
  *         description: Booking deleted successfully.
+ *       401:
+ *         description: Authentication required.
  *       403:
  *         description: Forbidden.
  *       404:

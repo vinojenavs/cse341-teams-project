@@ -2,6 +2,7 @@ import {
   createBooking,
   getAllBookings as fetchAllBookings,
   getBookingsByPassengerEmail,
+  getFilteredBookings,
   getBookingById,
   updateBookingById,
   deleteBookingById,
@@ -12,7 +13,11 @@ function getSessionUser(req) {
 }
 
 function isAdminUser(sessionUser) {
-  return String(sessionUser?.role || "").toLowerCase() === "admin";
+  const rawRole =
+    typeof sessionUser?.role === "object" && sessionUser?.role !== null
+      ? sessionUser.role.name || sessionUser.role.role
+      : sessionUser?.role;
+  return String(rawRole || "").toLowerCase() === "admin";
 }
 
 function isPassengerOnBooking(booking, email, sessionUser = null) {
@@ -66,15 +71,59 @@ function canManageBooking(sessionUser, booking) {
 export async function getAllBookings(req, res) {
   try {
     const sessionUser = getSessionUser(req);
-    const bookings = isAdminUser(sessionUser)
-      ? await fetchAllBookings()
-      : await getBookingsByPassengerEmail(sessionUser?.email);
+    const admin = isAdminUser(sessionUser);
+    const {
+      page = "1",
+      limit = "10",
+      ticketClass = "",
+      startDate = "",
+      endDate = "",
+      dateField = "createdAt",
+      sortBy = "createdAt",
+      order = "desc",
+    } = req.query;
+
+    const userId = admin ? "" : String(sessionUser?._id || sessionUser?.id || "").trim();
+    const email = admin ? "" : String(sessionUser?.email || "").trim();
+
+    if (!admin && !userId && !email) {
+      const parsedPage = Math.max(1, Number.parseInt(page, 10) || 1);
+      const parsedLimit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 10));
+      return res.status(200).json({
+        success: true,
+        data: [],
+        bookings: [],
+        pagination: {
+          page: parsedPage,
+          limit: parsedLimit,
+          totalCount: 0,
+          totalPages: 1,
+          hasPrevPage: false,
+          hasNextPage: false,
+        },
+        isAdmin: false,
+      });
+    }
+
+    const result = await getFilteredBookings({
+      userId,
+      email,
+      ticketClass,
+      startDate,
+      endDate,
+      dateField,
+      sortBy,
+      order,
+      page,
+      limit,
+    });
 
     return res.status(200).json({
       success: true,
-      data: bookings,
-      bookings,
-      isAdmin: isAdminUser(sessionUser),
+      data: result.bookings,
+      bookings: result.bookings,
+      pagination: result.pagination,
+      isAdmin: admin,
     });
   } catch (error) {
     console.error("Error fetching bookings:", error);

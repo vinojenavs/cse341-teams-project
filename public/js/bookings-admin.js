@@ -6,7 +6,87 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!listEl || !statusEl || !feedbackEl) return;
 
+  const state = {
+    page: 1,
+    limit: 10,
+    ticketClass: "",
+    startDate: "",
+    endDate: "",
+    sortBy: "createdAt",
+    order: "desc",
+  };
+
   let bookings = [];
+  let pagination = {
+    page: 1,
+    limit: 10,
+    totalCount: 0,
+    totalPages: 1,
+    hasPrevPage: false,
+    hasNextPage: false,
+  };
+
+  // Build filter toolbar once above the list
+  const toolbarEl = document.createElement("section");
+  toolbarEl.className = "bookings-filters";
+  toolbarEl.setAttribute("aria-label", "Filter and sort bookings");
+
+  const ticketClassInput = document.createElement("input");
+  ticketClassInput.type = "text";
+  ticketClassInput.placeholder = "Ticket class (e.g. standard, first)";
+  ticketClassInput.setAttribute("aria-label", "Ticket class");
+
+  const startDateInput = document.createElement("input");
+  startDateInput.type = "date";
+  startDateInput.setAttribute("aria-label", "Start booking date");
+
+  const endDateInput = document.createElement("input");
+  endDateInput.type = "date";
+  endDateInput.setAttribute("aria-label", "End booking date");
+
+  const orderSelect = document.createElement("select");
+  orderSelect.setAttribute("aria-label", "Booking date sort order");
+  orderSelect.innerHTML = `
+    <option value="desc">Booking Date: Newest First</option>
+    <option value="asc">Booking Date: Oldest First</option>
+  `;
+
+  const applyBtn = document.createElement("button");
+  applyBtn.type = "button";
+  applyBtn.textContent = "Apply Filters";
+
+  const resetBtn = document.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.textContent = "Reset";
+
+  toolbarEl.append(
+    ticketClassInput,
+    startDateInput,
+    endDateInput,
+    orderSelect,
+    applyBtn,
+    resetBtn
+  );
+  listEl.before(toolbarEl);
+
+  // Build pagination bar once below the list
+  const pagerEl = document.createElement("nav");
+  pagerEl.className = "bookings-pagination";
+  pagerEl.setAttribute("aria-label", "Bookings pagination");
+
+  const prevBtn = document.createElement("button");
+  prevBtn.type = "button";
+  prevBtn.textContent = "Previous";
+
+  const pageInfoEl = document.createElement("span");
+  pageInfoEl.id = "bookings-page-info";
+
+  const nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.textContent = "Next";
+
+  pagerEl.append(prevBtn, pageInfoEl, nextBtn);
+  listEl.after(pagerEl);
 
   function setFeedback(message, isError = false) {
     feedbackEl.textContent = message || "";
@@ -20,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return booking.passengers
       .map((p) => {
         if (typeof p === "string") return p;
-        const details = [p.seatNumber, p.ticketType].filter(Boolean).join(", ");
+        const details = [p.ticketType, p.seatNumber].filter(Boolean).join(", ");
         const name = p.fullName || "Passenger";
         return details ? `${name} (${details})` : name;
       })
@@ -34,10 +114,24 @@ document.addEventListener("DOMContentLoaded", () => {
     return tripPart ? `Booking ${label} (${tripPart})` : `Booking ${label}`;
   }
 
+  function buildQueryString() {
+    const params = new URLSearchParams();
+    params.set("page", String(state.page));
+    params.set("limit", String(state.limit));
+    params.set("sortBy", state.sortBy);
+    params.set("order", state.order);
+
+    if (state.ticketClass) params.set("ticketClass", state.ticketClass);
+    if (state.startDate) params.set("startDate", state.startDate);
+    if (state.endDate) params.set("endDate", state.endDate);
+
+    return params.toString();
+  }
+
   async function fetchBookings() {
     statusEl.textContent = "Loading bookings...";
     try {
-      const res = await fetch("/api/bookings", {
+      const res = await fetch(`/api/bookings?${buildQueryString()}`, {
         headers: { Accept: "application/json" },
       });
 
@@ -57,17 +151,33 @@ document.addEventListener("DOMContentLoaded", () => {
           ? payload.bookings
           : [];
 
+      pagination = payload.pagination || {
+        page: state.page,
+        limit: state.limit,
+        totalCount: bookings.length,
+        totalPages: 1,
+        hasPrevPage: state.page > 1,
+        hasNextPage: false,
+      };
+
       statusEl.textContent =
-        bookings.length === 0
+        pagination.totalCount === 0
           ? "No bookings found."
-          : `Showing ${bookings.length} booking${bookings.length === 1 ? "" : "s"}.`;
+          : `Showing ${bookings.length} of ${pagination.totalCount} booking(s) (Page ${pagination.page} of ${pagination.totalPages}).`;
 
       renderBookings();
+      renderPagination();
     } catch (err) {
       console.error(err);
       statusEl.textContent = "Unable to load bookings.";
       setFeedback(err.message, true);
     }
+  }
+
+  function renderPagination() {
+    pageInfoEl.textContent = `Page ${pagination.page} of ${pagination.totalPages}`;
+    prevBtn.disabled = !pagination.hasPrevPage;
+    nextBtn.disabled = !pagination.hasNextPage;
   }
 
   function renderBookings() {
@@ -90,6 +200,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const metaParts = [];
       if (userLabel) metaParts.push(`Booked by: ${userLabel}`);
       if (booking.contactEmail) metaParts.push(`Contact: ${booking.contactEmail}`);
+      if (booking.createdAt) {
+        metaParts.push(`Booked on: ${new Date(booking.createdAt).toLocaleDateString()}`);
+      }
       if (booking.departureTime) metaParts.push(`Departure: ${booking.departureTime}`);
       if (booking.totalFare !== undefined) metaParts.push(`Fare: ${booking.totalFare}`);
       metaP.textContent = metaParts.join(" | ");
@@ -139,6 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
             String(b._id) === bookingId ? updatedBooking : b
           );
           renderBookings();
+          renderPagination();
           setFeedback("Booking updated.", false);
         } catch (err) {
           console.error(err);
@@ -166,10 +280,11 @@ document.addEventListener("DOMContentLoaded", () => {
             throw new Error(payload.message || `Delete failed (${res.status})`);
           }
 
-          bookings = bookings.filter((b) => String(b._id) !== bookingId);
-          statusEl.textContent = `Showing ${bookings.length} booking${bookings.length === 1 ? "" : "s"}.`;
-          renderBookings();
           setFeedback("Booking deleted.", false);
+          if (bookings.length === 1 && state.page > 1) {
+            state.page -= 1;
+          }
+          await fetchBookings();
         } catch (err) {
           console.error(err);
           setFeedback(err.message, true);
@@ -184,6 +299,44 @@ document.addEventListener("DOMContentLoaded", () => {
       listEl.appendChild(card);
     }
   }
+
+  applyBtn.addEventListener("click", () => {
+    setFeedback("");
+    state.ticketClass = ticketClassInput.value.trim();
+    state.startDate = startDateInput.value;
+    state.endDate = endDateInput.value;
+    state.order = orderSelect.value;
+    state.page = 1;
+    fetchBookings();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    setFeedback("");
+    ticketClassInput.value = "";
+    startDateInput.value = "";
+    endDateInput.value = "";
+    orderSelect.value = "desc";
+    state.ticketClass = "";
+    state.startDate = "";
+    state.endDate = "";
+    state.order = "desc";
+    state.page = 1;
+    fetchBookings();
+  });
+
+  prevBtn.addEventListener("click", () => {
+    if (!pagination.hasPrevPage) return;
+    setFeedback("");
+    state.page -= 1;
+    fetchBookings();
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (!pagination.hasNextPage) return;
+    setFeedback("");
+    state.page += 1;
+    fetchBookings();
+  });
 
   fetchBookings();
 });
