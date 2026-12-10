@@ -18,5 +18,5 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  await closeDb();
+  await closeDb(); 
 });

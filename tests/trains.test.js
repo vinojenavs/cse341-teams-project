@@ -1,9 +1,27 @@
-import { describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, inject, test } from 'vitest';
 import request from 'supertest';
-import app from '../app.js';
-import { getDb } from '../src/db/connect.js';
+import { closeDb, connectToMongoose, getDb } from '../src/db/connect.js';
+
+const connectionString = inject('MONGODB_TEST_URI');
+const testDbName = 'kizuna-rail-test';
+
+process.env.MONGODB_URI = connectionString;
+process.env.MONGODB_DB_NAME = testDbName;
+
+const { default: app } = await import('../app.js');
 
 describe('GET /api/trains', () => {
+  beforeAll(async () => {
+    await connectToMongoose({
+      connectionString,
+      databaseName: testDbName,
+    });
+  });
+
+  afterAll(async () => {
+    await closeDb();
+  });
+
   test('returns a successful JSON response', async () => {
     const response = await request(app).get('/api/trains');
 
@@ -23,8 +41,8 @@ describe('GET /api/trains', () => {
         expect.objectContaining({
           id: 'series-e353',
           name: 'Series E353 Limited Express',
-          powerSource: 'Electric'
-        })
+          powerSource: 'Electric',
+        }),
       ])
     );
   });
@@ -33,7 +51,7 @@ describe('GET /api/trains', () => {
     await getDb().collection('trains').insertOne({
       id: 'test-express',
       name: 'Test Express',
-      operator: 'Test Railway'
+      operator: 'Test Railway',
     });
 
     const response = await request(app).get('/api/trains');
@@ -43,8 +61,8 @@ describe('GET /api/trains', () => {
       expect.arrayContaining([
         expect.objectContaining({
           id: 'test-express',
-          name: 'Test Express'
-        })
+          name: 'Test Express',
+        }),
       ])
     );
   });
