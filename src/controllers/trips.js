@@ -1,9 +1,10 @@
 import {
     getTripById,
     getPaginatedTrips,
+    createTrip,
     updateTripById,
     deleteTripById,
-} from "../models/trips.js";
+} from '../models/trips.js';
 
 import {
     getSchedulesByTripId
@@ -297,6 +298,64 @@ export async function renderTripDetails(req, res) {
         console.error("Error retrieving trip details:", error);
 
         return res.status(500).send("Internal Server Error");
+    }
+}
+
+export async function createTripController(req, res) {
+    try {
+        const allowedFields = [
+            'id',
+            'name',
+            'region',
+            'description',
+            'startStation',
+            'endStation',
+            'duration',
+            'distance',
+            'bestSeason',
+            'scheduleId',
+            'schedules',
+            'highlights',
+            'operatingMonths',
+        ];
+
+        const tripData = {};
+        for (const field of allowedFields) {
+            if (req.body[field] !== undefined) {
+                tripData[field] = req.body[field];
+            }
+        }
+
+        if (!tripData.name || !String(tripData.name).trim()) {
+            return res.status(400).json({
+                message: 'Trip name is required.',
+            });
+        }
+
+        const created = await createTrip(tripData);
+
+        return res.status(201).json({
+            message: 'Trip created successfully',
+            data: created,
+        });
+    } catch (error) {
+        console.error('Error creating trip:', error);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: 'A trip with that ID already exists.',
+            });
+        }
+
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({
+                message: error.message,
+            });
+        }
+
+        return res.status(500).json({
+            message: 'Error creating trip',
+        });
     }
 }
 

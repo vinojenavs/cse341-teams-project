@@ -2,6 +2,7 @@ import express from "express";
 import {
     getAllTripsController,
     getTripByIdController,
+    createTripController,
     updateTripController,
     deleteTripController
 } from "../controllers/trips.js";
@@ -106,6 +107,7 @@ apiRouter.get("/trips", getAllTripsController);
  */
 apiRouter.get("/trips/:id", getTripByIdController);
 
+apiRouter.post("/trips", requireApiRole("admin"), createTripController);
 apiRouter.put("/trips/:id", requireApiRole("admin"), updateTripController);
 apiRouter.delete("/trips/:id", requireApiRole("admin"), deleteTripController);
 
