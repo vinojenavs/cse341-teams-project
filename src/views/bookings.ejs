@@ -17,11 +17,10 @@
       <p><strong>Status:</strong> <%= booking.status || 'confirmed' %></p>
     </section>
   <% } else { %>
-    <div id="bookings-feedback" role="status" aria-live="polite"></div>
-    <div id="bookings-list-container">
-      <p>Loading bookings...</p>
-    </div>
-    <script src="/js/bookings.js" defer></script>
+    <p id="bookings-admin-status" role="status" aria-live="polite">Loading bookings...</p>
+    <p id="bookings-admin-feedback" role="alert" aria-live="assertive"></p>
+    <div id="bookings-admin-list"></div>
+    <script src="/js/bookings-admin.js" defer></script>
   <% } %>
 </div>
 
