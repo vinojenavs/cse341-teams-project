@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!container || !statusEl || !feedbackEl) return;
 
-  let state = {
+  const state = {
     users: [],
     isAdmin: false,
     currentUserId: null,

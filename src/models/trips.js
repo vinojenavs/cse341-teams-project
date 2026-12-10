@@ -41,6 +41,27 @@ export async function getPaginatedTrips({
     return { trips, totalItems };
 }
 
+export async function createTrip(tripData) {
+  const slugBase = (tripData.id || tripData.name || '')
+    .toString()
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  const payload = {
+    ...tripData,
+    id: slugBase || undefined,
+    distance:
+      tripData.distance !== undefined && tripData.distance !== ''
+        ? Number(tripData.distance)
+        : undefined,
+  };
+
+  const created = await Trip.create(payload);
+  return created;
+}
+
 export async function updateTripById(id, updateData) {
     const filter = resolveTripFilter(id);
     if (!filter) {
